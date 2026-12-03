@@ -48,8 +48,14 @@ function AppContent() {
     const { hash } = window.location
     const el = hash ? document.querySelector(hash) : null
     if (el) {
-      if (lenis) lenis.scrollTo(el, { immediate: true, offset: -100 })
-      else el.scrollIntoView()
+      if (lenis) {
+        // Lenis re-measures the page on a 250ms debounce, so right after a
+        // route change it still holds the pre-mount document height and
+        // clamps the jump to that stale max-scroll (landing ~1200px short of
+        // #ea-about on production). Force the re-measure first.
+        lenis.resize()
+        lenis.scrollTo(el, { immediate: true, offset: -100 })
+      } else el.scrollIntoView()
     } else if (lenis) {
       lenis.scrollTo(0, { immediate: true })
     } else {
@@ -70,6 +76,22 @@ function AppContent() {
     const t = window.location.hash ? setTimeout(restoreScroll, 800) : null
     return () => { cancelAnimationFrame(raf1); if (raf2) cancelAnimationFrame(raf2); if (t) clearTimeout(t) }
   }, [])
+
+  // Same-page navigation (nav links to /#ea-about, /#ea-solutions, or Home
+  // while already on /) never changes pathname, so <motion.main key> doesn't
+  // change, no exit animation runs, and onExitComplete never fires. Without
+  // this, those links updated the URL and closed the menu but didn't scroll.
+  // Route changes are still handled by handleExitComplete; the null initial
+  // value makes the first run (mount) a no-op, covered by the effect above.
+  const prevPathRef = useRef(null)
+  useEffect(() => {
+    const samePage = prevPathRef.current === location.pathname
+    prevPathRef.current = location.pathname
+    if (!samePage) return
+    restoreScroll()
+    const t = window.location.hash ? setTimeout(restoreScroll, 800) : null
+    return () => { if (t) clearTimeout(t) }
+  }, [location.pathname, location.hash, location.key])
 
   const handleExitComplete = () => {
     requestAnimationFrame(() => {
