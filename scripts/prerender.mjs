@@ -70,7 +70,13 @@ const routes = [
 // requests rather than touching application source, so it stays a build-
 // script-only concern and doesn't need every future tracking script to
 // remember its own "am I being prerendered" check.
-const BLOCKED_DOMAINS = ['googletagmanager.com', 'google-analytics.com', 'posthog.com']
+const BLOCKED_DOMAINS = [
+  'googletagmanager.com', 'google-analytics.com', 'posthog.com',
+  // The embedded LeadLogic forms. Captured into static HTML, their scripts and
+  // loading spinner run a second time on top of React's own load, which can
+  // leave the spinner stuck over the page.
+  'docs.emailagency.com', '/form.min.js', '/CRM-form.min.js',
+]
 
 // Blocking the network request (below) stops the actual fetch, but the
 // inline GTM snippet and PostHog's own init() code still run and append a

@@ -28,7 +28,12 @@ function loadScriptsOnce(campaign, loaderSrc) {
       loader.onload = () => {
         const widget = document.createElement('script')
         widget.src = widgetSrc(campaign)
-        widget.onload = () => resolve()
+        widget.onload = () => {
+          // The vendor script also starts the form on window.onload. We start
+          // it ourselves below, so cancel that or it can run twice.
+          window.onload = null
+          resolve()
+        }
         document.head.appendChild(widget)
       }
       document.body.appendChild(loader)
