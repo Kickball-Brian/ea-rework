@@ -6,19 +6,28 @@ import '../styles/contact-form.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const WIDGET_SRC = 'https://docs.emailagency.com/form/embed/js/form-embed/idom/docs.emailagency.com/akey/dd66202d-6b53-11ed-bdfa-fa163eff53f0/code/EACONTACT'
+const widgetSrc = (campaign) => `https://docs.emailagency.com/form/embed/js/form-embed/idom/docs.emailagency.com/akey/dd66202d-6b53-11ed-bdfa-fa163eff53f0/code/${campaign}`
 
-// Loads form.min.js + the LlForm widget script once per session (they're
-// global, not per-instance) and resolves once LlForm is ready to use.
+// Loads the loader script + the LlForm widget script once per page load
+// (they're global, not per-instance) and resolves once LlForm is ready.
+//
+// Only ONE campaign can live in a document: every campaign's scripts declare
+// the same globals (class LlForm, const instanceDomain). Loading a second set
+// throws, leaving the first campaign's class in place, so the new page would
+// show, and submit to, the other campaign's form. needsReload() catches that.
+let loadedCampaign = null
 let scriptsReady = null
-function loadScriptsOnce() {
+const needsReload = (campaign) => loadedCampaign !== null && loadedCampaign !== campaign
+
+function loadScriptsOnce(campaign, loaderSrc) {
   if (!scriptsReady) {
+    loadedCampaign = campaign
     scriptsReady = new Promise((resolve) => {
       const loader = document.createElement('script')
-      loader.src = '/form.min.js'
+      loader.src = loaderSrc
       loader.onload = () => {
         const widget = document.createElement('script')
-        widget.src = WIDGET_SRC
+        widget.src = widgetSrc(campaign)
         widget.onload = () => resolve()
         document.head.appendChild(widget)
       }
@@ -29,10 +38,11 @@ function loadScriptsOnce() {
 }
 
 /**
- * LeadLogic form embed (EACONTACT campaign). Renders the #ll-form target
- * the vendor script populates, with a thick-border/grow-on-scroll
- * treatment on its fields. Reusable — the contact page and the homepage
- * both mount one of these, each getting its own populated form.
+ * LeadLogic form embed. Renders the #ll-form target the vendor script
+ * populates, with a thick-border/grow-on-scroll treatment on its fields.
+ * Defaults to the contact form (EACONTACT); pass `campaign` and the matching
+ * `loaderSrc` to mount a different one. `labels` (field id -> text) overrides
+ * the vendor's field labels; keep it a constant so effects don't re-run.
  *
  * A JSX <script> tag doesn't execute (React inserts it as an inert DOM
  * node), so the vendor script has to be added the normal DOM way instead.
@@ -43,12 +53,18 @@ function loadScriptsOnce() {
  * component — so those steps are triggered manually here instead, once per
  * mount, rather than relying on events that won't fire again.
  */
-export default function LeadLogicForm() {
+export default function LeadLogicForm({ campaign = 'EACONTACT', loaderSrc = '/form.min.js', labels }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
+    // A different campaign's scripts are already in this document (client-side
+    // navigation between form pages): start over with a real page load.
+    if (needsReload(campaign)) {
+      window.location.reload()
+      return
+    }
     let cancelled = false
-    loadScriptsOnce().then(() => {
+    loadScriptsOnce(campaign, loaderSrc).then(() => {
       if (cancelled) return
       setTimeout(() => {
         if (cancelled) return
@@ -58,7 +74,7 @@ export default function LeadLogicForm() {
       }, 400)
     })
     return () => { cancelled = true }
-  }, [])
+  }, [campaign, loaderSrc])
 
   // #ll-form's fields are injected by the vendor widget on its own timeline
   // (an AJAX call that can land well after this component mounts), so a
@@ -73,6 +89,8 @@ export default function LeadLogicForm() {
     const growIn = (field) => {
       if (seen.has(field)) return
       seen.add(field)
+      // A fixed tween width would wrap the input below its "$" addon.
+      if (field.closest('.input-group')) return
       const { width, height } = field.getBoundingClientRect()
       gsap.set(field, { width: 5, height: 5, overflow: 'hidden' })
       gsap.to(field, {
@@ -95,6 +113,27 @@ export default function LeadLogicForm() {
 
     return () => observer.disconnect()
   }, [])
+
+  // Relabel vendor fields once they arrive. The text check keeps our own edit
+  // from re-triggering the observer forever.
+  useEffect(() => {
+    if (!labels) return
+
+    const scan = () => {
+      Object.entries(labels).forEach(([id, text]) => {
+        const label = containerRef.current?.querySelector(`label[for="${id}"]`)
+        if (label && label.textContent !== text) label.textContent = text
+      })
+    }
+
+    const observer = new MutationObserver(scan)
+    if (containerRef.current) {
+      observer.observe(containerRef.current, { childList: true, subtree: true })
+    }
+    scan()
+
+    return () => observer.disconnect()
+  }, [labels])
 
   // Submit button matches index.css's own vendor-override selector
   // (#form-container .btn-primary / button[type="submit"] / input[type="submit"]),

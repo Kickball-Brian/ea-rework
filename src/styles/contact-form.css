@@ -26,3 +26,26 @@
 }
 #ll-form .form-label { font-weight: 700; }
 #ll-form .form-group.mt1 { margin-top: 0.75rem !important; }
+
+/* Campaigns form: give the "$" addon and the searchable dropdowns the same
+   heavy border as the text fields. The contact form has neither. */
+#ll-form .input-group { flex-wrap: nowrap; }
+#ll-form .input-group-prepend { display: flex; }
+#ll-form .input-group-text {
+  height: 100%;
+  border: 4px solid #000;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  background: transparent;
+}
+#ll-form .input-group .form-control { border-radius: 0 8px 8px 0; }
+#ll-form button.drop-down {
+  width: 100%;
+  border: 4px solid #000 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #000 !important;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: 12px 14px;
+}
