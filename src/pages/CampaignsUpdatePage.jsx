@@ -50,7 +50,7 @@ export default function CampaignsUpdatePage() {
       </PageHero>
 
       <section className="section" style={{ paddingTop: 56 }}>
-        <div className="container" style={{ maxWidth: 900 }}>
+        <div className="container">
           <p className="page-lead" style={{ marginBottom: 32 }}>
             Add up to five campaigns with the price for each.
           </p>
