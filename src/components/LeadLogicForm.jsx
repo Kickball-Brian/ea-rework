@@ -102,6 +102,9 @@ export default function LeadLogicForm({ campaign = 'EACONTACT', loaderSrc = '/fo
         width, height,
         duration: 0.7,
         ease: 'power3.out',
+        // Hand sizing back to CSS, or the field keeps this pixel width when
+        // the window is resized.
+        onComplete: () => gsap.set(field, { clearProps: 'width,height,overflow' }),
         scrollTrigger: { trigger: field, start: 'top 90%' },
       })
     }

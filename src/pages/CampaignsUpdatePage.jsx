@@ -1,9 +1,7 @@
 import usePageMeta from '../hooks/usePageMeta'
 import PageHero from '../components/PageHero'
 import LeadLogicForm from '../components/LeadLogicForm'
-
-// Placeholder gradient until the real hero photo is supplied.
-const HERO_IMAGE = '/images/campaigns-update/hero.svg'
+import '../styles/campaigns-hero.css'
 
 const FIELD_LABELS = {
   current_campaign_2: 'Current campaign 2',
@@ -36,12 +34,7 @@ export default function CampaignsUpdatePage() {
 
   return (
     <div>
-      <PageHero bgImage={HERO_IMAGE}>
-        <img
-          src="/images/brand/ea-logo-black.png"
-          alt="Email Agency"
-          style={{ height: 44, marginBottom: 20, background: '#fff', padding: '8px 14px', borderRadius: 8 }}
-        />
+      <PageHero imageClass="campaigns-hero">
         <h1 className="page-title">Campaigns Update</h1>
         <p className="page-lead">
           Tell us which programs you&apos;re running and the price point for
@@ -50,7 +43,7 @@ export default function CampaignsUpdatePage() {
       </PageHero>
 
       <section className="section" style={{ paddingTop: 56 }}>
-        <div className="container">
+        <div className="container campaigns-form">
           <p className="page-lead" style={{ marginBottom: 32 }}>
             Add up to five campaigns with the price for each.
           </p>

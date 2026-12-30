@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger)
  * Wrap page header content as children, or use the label/title/subtitle props shorthand.
  * CSS keyframe animations used (not GSAP) to avoid React 18 StrictMode opacity-0 bug.
  */
-export default function PageHero({ label, title, subtitle, children, minHeight, bgImage, overlay, darkText }) {
+export default function PageHero({ label, title, subtitle, children, minHeight, bgImage, overlay, darkText, imageClass }) {
   const ref = useRef(null)
 
   // Parallax on bg-image heroes: image scrolls at ~30% of page scroll speed
@@ -34,11 +34,13 @@ export default function PageHero({ label, title, subtitle, children, minHeight, 
     return () => ctx.revert()
   }, [bgImage])
 
-  const hasBg = !!bgImage
+  // imageClass: the photo comes from a stylesheet (for per-breakpoint art)
+  // instead of bgImage, so it gets no inline background or parallax.
+  const hasBg = !!bgImage || !!imageClass
   const defaultOverlay = 'linear-gradient(rgba(15,18,24,0.62) 0%, rgba(15,18,24,0.55) 100%)'
   const style = {
     ...(minHeight ? { minHeight } : {}),
-    ...(hasBg ? {
+    ...(bgImage ? {
       backgroundImage: `${overlay ?? defaultOverlay}, url(${bgImage})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
@@ -47,7 +49,7 @@ export default function PageHero({ label, title, subtitle, children, minHeight, 
   }
 
   return (
-    <div className={`page-hero${hasBg ? ' page-hero--img' : ''}${darkText ? ' page-hero--dark-text' : ''}`} ref={ref} style={style}>
+    <div className={`page-hero${hasBg ? ' page-hero--img' : ''}${darkText ? ' page-hero--dark-text' : ''}${imageClass ? ` ${imageClass}` : ''}`} ref={ref} style={style}>
       {/* Halftone clusters — only shown without a photo bg */}
       {!hasBg && <HalftoneDots position="tr" size="xl" density="md" opacity="light" speed={0.2} rotate="-10deg" />}
       {!hasBg && <HalftoneDots position="bl" size="md" density="sm" opacity="faint" speed={0.1} rotate="5deg" />}

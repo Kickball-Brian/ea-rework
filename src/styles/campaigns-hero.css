@@ -1,0 +1,28 @@
+/* /campaigns-update hero. The art is blocks on solid black, so the section is
+   black too and the image can be sized by width without visible edges. The
+   tint is light (site default is ~60%) to keep the wood from going muddy. */
+.page-hero.campaigns-hero {
+  background:
+    linear-gradient(rgba(5, 5, 6, 0.12), rgba(5, 5, 6, 0.12)),
+    url('/images/campaigns-update/hero-desktop.jpg') center / cover no-repeat
+    #050506;
+}
+
+/* Too narrow for text beside the blocks: drop them below it. */
+@media (max-width: 1150px) {
+  .page-hero.campaigns-hero {
+    background-position: center bottom;
+    background-size: 100% auto;
+    padding-bottom: 28vw;
+  }
+}
+
+/* Phones: the tall art, with the blocks low in the frame. */
+@media (max-width: 700px) {
+  .page-hero.campaigns-hero {
+    background-image:
+      linear-gradient(rgba(5, 5, 6, 0.12), rgba(5, 5, 6, 0.12)),
+      url('/images/campaigns-update/hero-mobile.jpg');
+    padding-bottom: 46vw;
+  }
+}

@@ -49,3 +49,16 @@
   letter-spacing: normal;
   padding: 12px 14px;
 }
+
+/* Campaigns form on desktop: half-width fields, and dropdown menus as wide as
+   their field. The dropdown script positions the menu with inline styles, so
+   these need !important. */
+@media (min-width: 992px) {
+  .campaigns-form .contact-form-wrap { max-width: 50%; }
+  .campaigns-form .js-bs-select-dropdown .dropdown-menu {
+    width: 100% !important;
+    top: 100% !important;
+    left: 0 !important;
+    transform: none !important;
+  }
+}

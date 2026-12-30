@@ -180,6 +180,12 @@ body::after {
   margin: 0 auto;
   padding: 0 clamp(20px, 5vw, 48px);
 }
+/* The embedded forms load Bootstrap, whose .container has 12px side padding
+   and wins on source order. The extra specificity keeps the site's margins. */
+#root .container {
+  padding-left: clamp(20px, 5vw, 48px);
+  padding-right: clamp(20px, 5vw, 48px);
+}
 .section { padding: var(--section-pad) 0; position: relative; z-index: 1; background: var(--bg); }
 
 /* ─── Typography ─── */
