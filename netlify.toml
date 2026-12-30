@@ -117,6 +117,11 @@
   from = "/phoenix-rising-foundation"
   to = "/prerendered/phoenix-rising-foundation.html"
   status = 200
+# Orphan page: direct URL only, noindex, not linked or in the sitemap.
+[[redirects]]
+  from = "/campaigns-update"
+  to = "/prerendered/campaigns-update.html"
+  status = 200
 [[redirects]]
   from = "/solutions/lead-generation"
   to = "/prerendered/solutions/lead-generation.html"

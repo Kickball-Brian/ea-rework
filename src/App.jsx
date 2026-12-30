@@ -20,6 +20,7 @@ const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const LabPage = lazy(() => import('./pages/LabPage'))
+const CampaignsUpdatePage = lazy(() => import('./pages/CampaignsUpdatePage'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -129,6 +130,8 @@ function AppContent() {
               <Route path="/contact-us" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms-conditions" element={<TermsPage />} />
+              {/* Orphan page: direct URL only, deliberately not linked anywhere. */}
+              <Route path="/campaigns-update" element={<CampaignsUpdatePage />} />
               <Route path="/lab" element={<Navigate to="/" replace />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

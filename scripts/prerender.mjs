@@ -60,6 +60,9 @@ const routes = [
   '/contact-us',
   '/privacy-policy',
   '/terms-conditions',
+  // Orphan page (not linked anywhere, noindex) — still prerendered so its
+  // direct URL resolves on the server.
+  '/campaigns-update',
 ]
 
 // Third-party tracking that would otherwise fire once per prerendered

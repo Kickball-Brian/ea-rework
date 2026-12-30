@@ -75,6 +75,8 @@ RewriteRule ^contact-us/?$ /prerendered/contact-us.html [L]
 RewriteRule ^privacy-policy/?$ /prerendered/privacy-policy.html [L]
 RewriteRule ^terms-conditions/?$ /prerendered/terms-conditions.html [L]
 RewriteRule ^phoenix-rising-foundation/?$ /prerendered/phoenix-rising-foundation.html [L]
+# Orphan page: direct URL only, noindex, not linked or in the sitemap.
+RewriteRule ^campaigns-update/?$ /prerendered/campaigns-update.html [L]
 
 # /lab has no content of its own (client-side redirects straight to /), so
 # it just needs the plain SPA shell to do that — nothing to prerender.
